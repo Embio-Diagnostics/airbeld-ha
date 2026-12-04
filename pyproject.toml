@@ -20,7 +20,7 @@ version = "0.1.0"
 
 # Runtime dependencies (what the integration needs when running in HA)
 dependencies = [
-  "airbeld-api-sdk>=0.4.0",
+  "airbeld-api-sdk>=0.4.0,<1.0",
 ]
 
 [project.urls]
