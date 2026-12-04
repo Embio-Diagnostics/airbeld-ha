@@ -28,7 +28,7 @@ airbeld™ is not in the HACS catalog yet. Add it to HACS as a custom repository
 Secure authentication via Auth0 OAuth2.
 
 Version 1.0.0 upgrades ordinary sensors in place and uses PKCE sign-in.
-Older HA installations keep v0.1.2 (v1). Each account has its own device and sensor
+Older HA installations stay on v0.1.3 (v1). Each account has its own device and sensor
 copies. Original VOC/NOx AQI rows are disabled with history intact; new index
 entities start separate statistics. PM4 retains its entity and statistic.
 New devices appear on the existing 180-second poll. Offline/stale devices show

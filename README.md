@@ -93,7 +93,7 @@ for "airbeld™" instead of adding the repository first.
 ## Troubleshooting
 
 ### Upgrading from v0.1.2
-- Older Home Assistant installations must keep v0.1.2 (the v1 integration).
+- Older Home Assistant installations must stay on v0.1.3 (the v1 integration, with the SDK held below 1.0); v0.1.2 breaks once SDK 1.0.0 is installed.
 - Version 1.0.0 uses API v2 and real PKCE sign-in. If asked to reauthenticate,
   use the original account; signing in as another account is refused.
 - Ordinary sensors migrate in place: their entity IDs, custom names, areas,
