@@ -1,4 +1,4 @@
-# HA compatibility record — v2 candidate
+# HA compatibility record — 1.0.0 (API v2)
 
 The owner raised the minimum to **2025.10.0** on 2026-10-19. No compatibility
 shims are used. Users on older Home Assistant must keep **v0.1.2 (v1)**.
@@ -83,7 +83,7 @@ same package from PyPI for users.
 
 ## Validation
 
-Targeted offline tests use the real candidate SDK with a fixture backend and
+Targeted offline tests use the released SDK 1.0.0 with a fixture backend and
 seeded HA registries at both ends. Evidence lives in the run
 `smarthome-w6-oct19/results/HA1-*` and `HA2-*`. The full repository gate is the lane harness's
 responsibility; the live staging upgrade is task 32.
