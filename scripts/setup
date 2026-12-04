@@ -111,7 +111,7 @@ if [[ -n "$PYTHON_VERSION" ]]; then
 else
     PYTHON_CMD="python3"
     if ! command -v "$PYTHON_CMD" &> /dev/null; then
-        echo "❌ Error: python3 not found. Please install Python 3.12 or higher."
+        echo "❌ Error: python3 not found. Please install Python 3.14.2 or higher."
         exit 1
     fi
 fi

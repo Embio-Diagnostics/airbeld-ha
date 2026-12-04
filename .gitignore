@@ -32,3 +32,6 @@ dev/
 # Home Assistant configuration
 config/
 !config/configuration.yaml
+# Coverage data
+.coverage
+.coverage.*

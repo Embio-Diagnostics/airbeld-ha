@@ -35,6 +35,19 @@ def account_id(env: str, sub: str) -> str:
     return json.dumps([env, sub], separators=(",", ":"))
 
 
+def device_model(device: Any) -> str:
+    """
+    Return the one registry model for a device: its type, else its name.
+
+    The coordinator, sensor discovery, each entity's ``device_info`` and
+    diagnostics all call this, so no two writers disagree on the model. A device
+    object that has no ``type`` attribute is treated like one whose type is empty.
+    """
+    if not hasattr(device, "type"):
+        return device.name
+    return device.type or device.name
+
+
 def device_identifier(env: str, sub: str, uid: str) -> str:
     """Encode environment, subject and uid as an account-owned device identity."""
     return json.dumps([env, sub, uid], separators=(",", ":"))

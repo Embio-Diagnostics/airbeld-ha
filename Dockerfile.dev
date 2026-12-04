@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1
 FROM ghcr.io/home-assistant/home-assistant:2026.10.1 AS dev
-COPY vendor/wheels/airbeld_api_sdk-1.0.0-py3-none-any.whl /tmp/wheels/
-RUN python -m pip install --no-cache-dir /tmp/wheels/airbeld_api_sdk-1.0.0-py3-none-any.whl \
-    && rm -rf /tmp/wheels
+# The SDK comes from PyPI; --require-hashes refuses any file but the 1.0.0 wheel.
+# --no-deps: the Home Assistant image already carries httpx and pydantic.
+RUN printf '%s\n' 'airbeld-api-sdk==1.0.0 --hash=sha256:0375870a863570a6efd7a87a91f3a3db833617a099082eb5cb12cee5bd06c2fe' > /tmp/sdk.txt \
+    && python -m pip install --no-cache-dir --no-deps --require-hashes -r /tmp/sdk.txt \
+    && rm /tmp/sdk.txt
 COPY scripts/dev_bootstrap.py /opt/airbeld/dev_bootstrap.py
 ENV PYTHONPATH=/config
 ENTRYPOINT ["python", "/opt/airbeld/dev_bootstrap.py"]

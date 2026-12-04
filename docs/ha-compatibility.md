@@ -8,6 +8,10 @@ shims are used. Users on older Home Assistant must keep **v0.1.2 (v1)**.
 | Root (newest stable selected for this wave) | 2026.10.1 | 3.14 (executed 3.14.3; requires ≥3.14.2) | 0.13.372 |
 | `ci/ha-min` (floor) | 2025.10.0 | 3.13 (executed 3.13.12; requires ≥3.13.2) | 0.13.285 |
 
+A third, unlocked environment runs nightly (`.github/workflows/nightly.yml`): the
+newest `pytest-homeassistant` and the Home Assistant release it pins, on Python
+3.14. It is an early warning only and gates no push.
+
 The floor project imports the same component source without installing the root
 project. Its Python constraint is `>=3.13.2,<3.14`. The old test-only httpx and
 pydantic overrides and josepy 1.14.0 pin are removed: the floor's native httpx
@@ -25,13 +29,12 @@ add/remove-config-entry arguments are used.
 
 ## SDK artifact and release installation
 
-Both uv projects pin the real **airbeld-api-sdk 1.0.0 candidate** by wheel path
-and lockfile SHA256 under `vendor/wheels/`:
-`b001f608d7c729056a27a40a031726a9255803f5ffb0cf39c83241ae15a2a8d3`.
-CI and development preinstall this wheel. The HA manifest names
-`airbeld-api-sdk==1.0.0`; HACS installs it from **PyPI at the coordinated release
-(task 35)**, when this exact artifact is published. The candidate is not yet a
-public-PyPI installation. No production deployment is part of this packet.
+Both uv projects resolve **`airbeld-api-sdk==1.0.0` from PyPI**. Each lock file,
+and the generated `requirements.txt`, records the PyPI wheel's SHA256:
+`0375870a863570a6efd7a87a91f3a3db833617a099082eb5cb12cee5bd06c2fe`.
+CI, the dev container (`Dockerfile.dev`) and the tests install that same wheel.
+The HA manifest names `airbeld-api-sdk==1.0.0`, so Home Assistant installs the
+same package from PyPI for users.
 
 ## Upgrade changelog
 

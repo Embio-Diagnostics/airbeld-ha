@@ -3,4 +3,4 @@ set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 exec docker run --rm --network none \
   --mount "type=bind,source=$root,target=/github/workspace,readonly" \
-  ghcr.io/home-assistant/hassfest@sha256:4b1adfb1e0a37710af0390708eb8000230b80b2193ccffbeed0a901fa9765181
+  ghcr.io/home-assistant/hassfest@sha256:fde7847abc1fcbd73ca89b69b11b2d0335111fd001d6e5c03770d4a098ebd761

@@ -16,7 +16,7 @@ license = {text = "MIT"}
 name = "airbeld-ha"
 readme = "README.md"
 requires-python = ">=3.13.2"
-version = "0.1.0"
+version = "1.0.0"
 
 # Runtime dependencies (what the integration needs when running in HA)
 dependencies = [
@@ -38,9 +38,6 @@ dev = [
 
 [tool.uv]
 package = false
-
-[tool.uv.sources]
-airbeld-api-sdk = {path = "vendor/wheels/airbeld_api_sdk-1.0.0-py3-none-any.whl"}
 
 [tool.uv.dependency-groups]
 dev = {requires-python = ">=3.14.2"}

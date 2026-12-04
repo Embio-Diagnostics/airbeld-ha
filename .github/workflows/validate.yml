@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - main
+      - smart-home-v2
   pull_request:
     branches:
       - main
@@ -25,5 +26,15 @@ jobs:
         uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
         with:
           category: integration
-          # Remove this 'ignore' key when you have added brand images to https://github.com/home-assistant/brands
-          ignore: brands
+
+  hassfest: # https://github.com/home-assistant/actions#hassfest
+    name: Hassfest validation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Run hassfest validation
+        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master, 2026-11-23

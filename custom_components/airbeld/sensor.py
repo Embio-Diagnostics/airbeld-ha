@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 from .const import DOMAIN, SENSOR_DEVICE_CLASSES
 from .coordinator import AirbeldDataUpdateCoordinator
-from .identity import device_identifier, sensor_unique_id
+from .identity import device_identifier, device_model, sensor_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 PARALLEL_UPDATES = 0
@@ -63,7 +63,7 @@ async def async_setup_entry(
                 },
                 name=device.display_name or device.name,
                 manufacturer="airbeld™",
-                model=device.type or device.name,
+                model=device_model(device),
             )
         for uid, generation in coordinator.removal_generation.items():
             if generations.get(uid, 0) != generation:
@@ -145,13 +145,9 @@ class AirbeldSensor(CoordinatorEntity[AirbeldDataUpdateCoordinator], SensorEntit
     @property
     def device_info(self) -> dict[str, Any]:
         """Return device information."""
-        # Use display_name as the main title, device.name as the model (subtitle)
+        # The same name and model the coordinator and discovery write, so adding
+        # an entity never rewrites the device row.
         device_name = self._device.display_name or self._device.name
-        device_model = self._device.name if self._device.display_name else None
-
-        # Add device type if available (DeviceSummary has it, DeviceReadings doesn't)
-        if hasattr(self._device, "type") and self._device.type:
-            device_model = f"{device_model or ''} {self._device.type}".strip()
 
         return {
             "identifiers": {
@@ -166,7 +162,7 @@ class AirbeldSensor(CoordinatorEntity[AirbeldDataUpdateCoordinator], SensorEntit
             },
             "name": device_name,
             "manufacturer": "airbeld™",
-            "model": device_model,
+            "model": device_model(self._device),
             "sw_version": None,
         }
 

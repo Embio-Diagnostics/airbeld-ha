@@ -5,7 +5,7 @@
 
   **Official Home Assistant integration for airbeld™ air quality monitoring devices**
 
-  [![hacs_badge](https://img.shields.io/badge/HACS-Default-blue.svg)](https://github.com/hacs/integration)
+  [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
   [![GitHub Release](https://img.shields.io/github/release/Embio-Diagnostics/airbeld-ha.svg)](https://github.com/Embio-Diagnostics/airbeld-ha/releases)
   [![License](https://img.shields.io/github/license/Embio-Diagnostics/airbeld-ha.svg)](LICENSE)
 
@@ -31,22 +31,33 @@
   - VOC (Volatile Organic Compounds)
   - NOx (Nitrogen Oxides)
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS (Recommended)
+### HACS custom repository
+
+airbeld™ is not in the HACS catalog yet, so add it as a custom repository.
 
 1. Ensure [HACS](https://hacs.xyz/) is installed
-2. In Home Assistant, go to **HACS** → **Integrations**
-3. Click the **"+"** button
-4. Search for **"airbeld™"**
-5. Click **"Download"**
-6. Restart Home Assistant
+2. Open the repository in HACS:
+
+   [![Open your Home Assistant instance and open the airbeld™ repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Embio-Diagnostics&repository=airbeld-ha&category=integration)
+
+   Or do it by hand: in **HACS**, open the three-dot menu → **Custom repositories**,
+   enter `https://github.com/Embio-Diagnostics/airbeld-ha`, choose the type
+   **Integration** and click **Add**.
+3. Open **airbeld™** in HACS and click **Download**
+4. Restart Home Assistant
+
+Once airbeld™ is listed in the catalog, you will be able to find it by searching
+for "airbeld™" instead of adding the repository first.
 
 ### Manual Installation
 
 1. Download the [latest release](https://github.com/Embio-Diagnostics/airbeld-ha/releases)
 2. Extract the `airbeld` folder to your Home Assistant `config/custom_components/` directory
 3. Restart Home Assistant
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
@@ -56,6 +67,17 @@
 4. Click on **airbeld™** and follow the OAuth2 authentication flow
 5. Log in with your airbeld™ account
 6. Your devices will appear automatically!
+
+## Removing the integration
+
+1. Go to **Settings** → **Devices & Services** and open **airbeld™**
+2. Open the three-dot menu of the airbeld™ entry and click **Delete**. This removes
+   its devices and sensors from Home Assistant; your airbeld™ account and devices
+   are not changed.
+3. To remove the files as well: in **HACS**, open **airbeld™**, then the three-dot
+   menu → **Remove**. For a manual installation, delete
+   `config/custom_components/airbeld/` instead.
+4. Restart Home Assistant
 
 ## Supported Devices
 
@@ -72,7 +94,7 @@
 
 ### Upgrading from v0.1.2
 - Older Home Assistant installations must keep v0.1.2 (the v1 integration).
-- The candidate uses API v2 and real PKCE sign-in. If asked to reauthenticate,
+- Version 1.0.0 uses API v2 and real PKCE sign-in. If asked to reauthenticate,
   use the original account; signing in as another account is refused.
 - Ordinary sensors migrate in place: their entity IDs, custom names, areas,
   disabled state and history remain. Unresolved legacy devices are left untouched

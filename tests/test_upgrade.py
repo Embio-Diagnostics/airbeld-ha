@@ -29,10 +29,6 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers import recorder as recorder_helper
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.recorder.common import (
-    async_recorder_block_till_done,
-)
 from sqlalchemy.orm import Session
 
 from custom_components.airbeld import (
@@ -57,6 +53,7 @@ from custom_components.airbeld.identity import (
 from custom_components.airbeld.migration import async_complete_migration
 from custom_components.airbeld.repairs import async_create_fix_flow
 from custom_components.airbeld.sensor import async_setup_entry as setup_sensors
+from tests.ha_plugin import MockConfigEntry, async_recorder_block_till_done
 
 
 def seed(hass, entry, pk, keys):
@@ -177,6 +174,16 @@ async def test_direct_upgrade_journal_resume_and_unresolved(hass, coordinator): 
     hass.data.pop(dr.DATA_REGISTRY)
     hass.data[dr.DATA_REGISTRY] = dr.DeviceRegistry(hass)
     hass.data[er.DATA_REGISTRY] = er.EntityRegistry(hass)
+    # HA's singleton helper wraps er.async_get in functools.lru_cache, so until
+    # that cache is cleared the getter returns the discarded registry. HA
+    # 2026.12 refuses to load a registry twice ("already loaded"); 2026.10 and
+    # the floor reloaded the old object in place. A getter that is not
+    # memoised has no cache_clear and reads hass.data directly.
+    for getter in (dr.async_get, er.async_get):
+        if hasattr(getter, "cache_clear"):
+            getter.cache_clear()
+    assert er.async_get(hass) is hass.data[er.DATA_REGISTRY]
+    assert dr.async_get(hass) is hass.data[dr.DATA_REGISTRY]
     with patch.object(
         dr.async_get(hass)._store, "async_load", return_value=device_snapshot
     ):
@@ -525,11 +532,12 @@ async def test_unresolved_repair_removes_only_confirmed_entry_rows(hass, coordin
     flow = await async_create_fix_flow(
         hass, f"unresolved_{entry.entry_id}", {"entry_id": entry.entry_id}
     )
-    flow.hass, flow.handler, flow.issue_id = (
-        hass,
-        DOMAIN,
-        f"unresolved_{entry.entry_id}",
-    )
+    flow.hass, flow.handler = hass, DOMAIN
+    # HA 2026.12 reads the issue id from the flow context and reports a direct
+    # assignment; earlier versions only have the plain attribute.
+    flow.context = {"issue_id": f"unresolved_{entry.entry_id}"}
+    if not isinstance(getattr(type(flow), "issue_id", None), property):
+        flow.issue_id = f"unresolved_{entry.entry_id}"
     flow.data = {"entry_id": entry.entry_id}
     assert (await flow.async_step_confirm())["type"] == "form"
     assert er.async_get(hass).async_get(missing_rows[0].entity_id)

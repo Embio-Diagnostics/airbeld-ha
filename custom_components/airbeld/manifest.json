@@ -1,6 +1,9 @@
 {
   "domain": "airbeld",
   "name": "airbeld™",
+  "categories": [
+    "sensors.air_quality"
+  ],
   "codeowners": [
     "@lazos89"
   ],

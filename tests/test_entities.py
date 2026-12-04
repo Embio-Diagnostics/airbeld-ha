@@ -2,6 +2,7 @@
 
 import json
 from datetime import timedelta
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import httpx
@@ -16,20 +17,22 @@ from homeassistant.components.recorder.statistics import (
     get_metadata,
 )
 from homeassistant.components.recorder.tasks import StatisticsTask
+from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import recorder as recorder_helper
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.recorder.common import (
-    async_recorder_block_till_done,
-)
 
 from custom_components.airbeld.const import DOMAIN
 from custom_components.airbeld.diagnostics import async_get_config_entry_diagnostics
-from custom_components.airbeld.identity import device_identifier, sensor_unique_id
+from custom_components.airbeld.identity import (
+    device_identifier,
+    device_model,
+    sensor_unique_id,
+)
 from custom_components.airbeld.sensor import AirbeldSensor
 from tests import test_upgrade
+from tests.ha_plugin import MockConfigEntry, async_recorder_block_till_done
 from tests.test_upgrade import seed
 
 
@@ -234,8 +237,11 @@ async def test_cleanup_isolated_from_sibling_and_unresolved(
 
 @pytest.mark.parametrize("pre_disabled", [True, False])
 async def test_direct_012_indexes_once_with_recorder(
-    hass, coordinator, entity_history_recorder, pre_disabled
+    hass, coordinator, entity_history_recorder, pre_disabled, freezer
 ):
+    # Half a second past a 5-minute boundary: the instant at which a window
+    # floored from "one second ago" misses every state this test writes.
+    freezer.move_to("2026-11-20 09:30:00.5+00:00")
     await entity_history_recorder(hass)
     entry = coordinator.entry
     hass.config_entries.async_update_entry(
@@ -291,6 +297,10 @@ async def test_direct_012_indexes_once_with_recorder(
             "displayName": key,
             "unit": "-",
         }
+    # A later instant than the "19" states above, so history has one order; still
+    # inside the five-minute window that began at 09:30:00.
+    freezer.tick(timedelta(seconds=1))
+    written = dt_util.utcnow()
     current = await load(hass, coordinator)
     new_ids = []
     for row in old[:2]:
@@ -332,11 +342,21 @@ async def test_direct_012_indexes_once_with_recorder(
     history = await hass.async_add_executor_job(
         get_significant_states, hass, start, None, [row.entity_id for row in old[:2]]
     )
-    assert all(history[row.entity_id][0].state == "19" for row in old[:2])
+    # HA 2026.12 records its own "unavailable" placeholder when this test
+    # enables a registry row that has no entity behind it. It precedes the "19"
+    # and is not sensor history; nothing else may be recorded for the old rows.
+    for row in old[:2]:
+        assert [state.state for state in history[row.entity_id]] in (
+            ["19"],
+            ["unavailable", "19"],
+        )
     # Let HA's real sensor statistics compiler create independent metadata.
+    # The window is the one holding the frozen instant the new sensors wrote
+    # their states at.
+    assert dt_util.utcnow() == written
     recorder_helper.get_instance(hass).queue_task(
         StatisticsTask(
-            start.replace(minute=start.minute // 5 * 5, second=0, microsecond=0),
+            written.replace(minute=written.minute // 5 * 5, second=0, microsecond=0),
             fire_events=False,
         )
     )
@@ -586,6 +606,38 @@ async def test_partial_and_null_readings_include_telemetry_only_metrics(
     await current.async_refresh()
     await hass.async_block_till_done()
     assert all(hass.states.get(row.entity_id).state == "unavailable" for row in rows)
+
+
+async def test_device_model_is_stable(hass, coordinator):
+    """The coordinator, discovery, device_info and diagnostics name one model."""
+    coordinator.test_inventory[0]["type"] = "EOS"
+    rewrites = []
+
+    @callback
+    def record(event):
+        if "model" in event.data.get("changes", {}):
+            rewrites.append(event.data["changes"])
+
+    hass.bus.async_listen(dr.EVENT_DEVICE_REGISTRY_UPDATED, record)
+    # Sensor setup: discovery creates the row, then each entity's device_info
+    # is the last writer.
+    current = await load(hass, coordinator)
+    assert device_row(hass, current).model == "EOS"
+    # A later poll: the coordinator rewrites the row, then discovery (its
+    # listener) is the last writer.
+    await current.async_refresh()
+    await hass.async_block_till_done()
+    assert device_row(hass, current).model == "EOS"
+    # The coordinator alone is the last writer.
+    current._reconcile_inventory(list(current.inventory.values()))
+    await hass.async_block_till_done()
+    assert device_row(hass, current).model == "EOS"
+    assert rewrites == []
+    diagnostics = await async_get_config_entry_diagnostics(hass, current.entry)
+    assert diagnostics["devices"]["device-42"]["device_info"]["model"] == "EOS"
+    # No type attribute, or an empty one: the name.
+    assert device_model(SimpleNamespace(name="Monitor")) == "Monitor"
+    assert device_model(SimpleNamespace(name="Monitor", type=None)) == "Monitor"
 
 
 async def test_descriptor_cache_new_device_type_change_and_empty_list(

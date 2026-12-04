@@ -1,0 +1,40 @@
+name: Nightly
+
+# Early warning that a new Home Assistant release breaks the integration. It
+# follows moving targets (hassfest `:latest`, the newest `pytest-homeassistant`),
+# so it runs on a schedule or by hand and never on a push or a pull request.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newest-home-assistant:
+    name: hassfest and tests on the newest Home Assistant
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.14"
+      - name: Run hassfest (latest)
+        run: |
+          docker pull ghcr.io/home-assistant/hassfest:latest
+          docker run --rm --network none \
+            --mount "type=bind,source=$PWD,target=/github/workspace,readonly" \
+            ghcr.io/home-assistant/hassfest:latest
+      # The tests still run when hassfest fails, so one night reports both.
+      - name: Install the newest Home Assistant test plugin
+        if: ${{ !cancelled() }}
+        run: |
+          python -m pip install uv==0.9.5
+          uv venv "$RUNNER_TEMP/ha-next" --python 3.14
+          uv pip install --python "$RUNNER_TEMP/ha-next/bin/python" \
+            --prerelease=allow pytest-homeassistant airbeld-api-sdk==1.0.0
+      - name: Run the tests
+        if: ${{ !cancelled() }}
+        run: |
+          "$RUNNER_TEMP/ha-next/bin/python" -m pytest -q -p no:respx

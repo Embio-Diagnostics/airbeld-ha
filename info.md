@@ -12,6 +12,9 @@ Monitor your indoor air quality with airbeld™ devices directly in Home Assista
 
 ## Quick Setup
 
+airbeld™ is not in the HACS catalog yet. Add it to HACS as a custom repository:
+[open the repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Embio-Diagnostics&repository=airbeld-ha&category=integration).
+
 1. Add the integration in Settings → Devices & Services
 2. Authenticate with your airbeld™ account (OAuth2)
 3. Your devices will appear automatically
@@ -24,7 +27,7 @@ Monitor your indoor air quality with airbeld™ devices directly in Home Assista
 
 Secure authentication via Auth0 OAuth2.
 
-The v2 candidate upgrades ordinary sensors in place and uses PKCE sign-in.
+Version 1.0.0 upgrades ordinary sensors in place and uses PKCE sign-in.
 Older HA installations keep v0.1.2 (v1). Each account has its own device and sensor
 copies. Original VOC/NOx AQI rows are disabled with history intact; new index
 entities start separate statistics. PM4 retains its entity and statistic.

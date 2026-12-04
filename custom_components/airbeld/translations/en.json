@@ -35,13 +35,6 @@
       }
     }
   },
-  "options": {
-    "step": {
-      "init": {
-        "title": "airbeld™ Options"
-      }
-    }
-  },
   "entity": {
     "sensor": {
       "temperature": {"name": "Temperature"},

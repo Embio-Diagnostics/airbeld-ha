@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 from airbeld import AirbeldClient
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.airbeld.const import DOMAIN
 from custom_components.airbeld.coordinator import AirbeldDataUpdateCoordinator
+from tests.ha_plugin import MockConfigEntry
 
 
 @pytest.fixture(autouse=True)

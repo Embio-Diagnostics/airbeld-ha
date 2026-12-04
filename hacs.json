@@ -1,7 +1,6 @@
 {
   "name": "airbeld™",
   "content_in_root": false,
-  "filename": "airbeld",
   "homeassistant": "2025.10.0",
   "render_readme": true
 }

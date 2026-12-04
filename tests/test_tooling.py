@@ -10,12 +10,12 @@ import httpx
 import pytest
 import yaml
 from homeassistant.config_entries import ConfigEntryState
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.airbeld import async_setup_entry
 from custom_components.airbeld.config_flow import OAuth2FlowHandler
 from custom_components.airbeld.const import DOMAIN
 from scripts import dev_bootstrap
+from tests.ha_plugin import MockConfigEntry
 
 
 @pytest.mark.parametrize("mode", ["local", "staging"])

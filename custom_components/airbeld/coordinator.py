@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from airbeld.exceptions import AirbeldError, AuthError
 
 from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
-from .identity import device_identifier
+from .identity import device_identifier, device_model
 
 _LOGGER = logging.getLogger(__name__)
 AUTH_REQUIRED = "Sign in to airbeld™ again"
@@ -203,5 +203,5 @@ class AirbeldDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     },
                     name=device.display_name or device.name,
                     manufacturer="airbeld™",
-                    model=device.type or device.name,
+                    model=device_model(device),
                 )

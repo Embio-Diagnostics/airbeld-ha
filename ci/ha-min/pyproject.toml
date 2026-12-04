@@ -13,6 +13,3 @@ dependencies = [
 [tool.uv]
 package = false
 prerelease = "allow"
-
-[tool.uv.sources]
-airbeld-api-sdk = {path = "../../vendor/wheels/airbeld_api_sdk-1.0.0-py3-none-any.whl"}

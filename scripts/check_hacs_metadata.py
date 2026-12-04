@@ -20,8 +20,17 @@ def main() -> None:
     require(hacs["homeassistant"] == "2025.10.0", "HACS floor differs")
     require(hacs["content_in_root"] is False, "HACS layout differs")
     require(hacs["render_readme"] is True, "HACS readme disabled")
+    # HACS reads `filename` only for a zip release; alone it is dead metadata.
+    require(
+        "filename" not in hacs or hacs.get("zip_release") is True,
+        "HACS filename without zip_release",
+    )
     require(hacs["name"] == manifest["name"] == "airbeld™", "Name differs")
     require(manifest["domain"] == "airbeld", "Domain differs")
+    require(
+        manifest.get("categories") == ["sensors.air_quality"],
+        "Manifest categories differ",
+    )
     require(manifest["version"], "Missing version")
     require(manifest["config_flow"] is True, "Missing config flow")
     require(manifest["requirements"], "Missing requirements")

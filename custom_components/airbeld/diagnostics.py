@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.diagnostics import async_redact_data
 
+from .identity import device_model
+
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
@@ -47,7 +49,7 @@ async def async_get_config_entry_diagnostics(
                 "uid": device.uid,
                 "name": device.name,
                 "status": getattr(device, "status", "unknown"),
-                "model": getattr(device, "model", None),
+                "model": device_model(device),
                 "firmware_version": getattr(device, "firmware_version", None),
                 # Add other non-sensitive device attributes
             },

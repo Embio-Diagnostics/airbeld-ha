@@ -275,7 +275,9 @@ account; use `just dev-staging` for test accounts and isolated container state.
 ```
 
 **Note:** This runs lightweight local checks. `just ci` also runs official
-hassfest locally; full upstream HACS validation remains in GitHub Actions.
+hassfest locally; full upstream HACS validation remains in GitHub Actions
+(`validate.yml`: the HACS action and the hassfest action, on pushes to `main`
+and `smart-home-v2`).
 
 ---
 
@@ -319,7 +321,7 @@ The local metadata checker checks the declared floor, name, layout, config flow,
 version, runtime requirements, required local files and JSON syntax. It is **not
 full HACS validation**: `hacs/action` remains the owner gate after push.
 
-The root tests need Python 3.14.2+ (pin: 3.14). Floor tests need Python 3.12;
+The root tests need Python 3.14.2+ (pin: 3.14). Floor tests need Python 3.13 (>=3.13.2);
 see [compatibility](docs/ha-compatibility.md) for dependency overrides and limitations.
 For targeted iteration:
 
@@ -335,6 +337,19 @@ desired H1–H7 behavior; the checker runs them with `--runxfail` and inspects t
 original exception type. The task fixing a defect changes its manifest state to
 `fixed` and removes its xfail in the same diff; never loosen an assertion.
 
+Tests import Home Assistant's pytest helpers only through `tests/ha_plugin.py`.
+Both locked projects use `pytest-homeassistant-custom-component`; the scheduled
+`nightly.yml` workflow runs hassfest `:latest` and the same tests in a fresh
+Python 3.14 environment with its successor, `pytest-homeassistant`, to show a
+new Home Assistant release breaking the integration. To repeat that run locally:
+
+```sh
+uv venv /tmp/airbeld-ha-next --python 3.14
+uv pip install --python /tmp/airbeld-ha-next/bin/python --prerelease=allow \
+  pytest-homeassistant airbeld-api-sdk==1.0.0
+/tmp/airbeld-ha-next/bin/python -m pytest -q -p no:respx
+```
+
 When changing dependencies, run `uv lock` in each affected project and
 `bash scripts/sync-deps` to export the root's frozen requirements for pip users.
 Pip users need Python 3.14.2+ and install `requirements.txt`.
@@ -348,7 +363,7 @@ just dev-down
 just dev-staging-down
 ```
 
-Both commands build the pinned HA 2026.10.1 image with the vendored SDK 1.0.0 candidate (`vendor/wheels/`) preinstalled,
+Both commands build the pinned HA 2026.10.1 image with `airbeld-api-sdk==1.0.0` preinstalled from PyPI (hash-checked),
 boot without credentials, mount the integration read-only, and use separate named
 Docker volumes. No HA config, database, token or log is written into the checkout.
 HA's own image remains root because its bundled runtime expects that layout;
