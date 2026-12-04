@@ -16,7 +16,7 @@ license = {text = "MIT"}
 name = "airbeld-ha"
 readme = "README.md"
 requires-python = ">=3.13.2"
-version = "1.0.0"
+version = "1.0.1"
 
 # Runtime dependencies (what the integration needs when running in HA)
 dependencies = [
