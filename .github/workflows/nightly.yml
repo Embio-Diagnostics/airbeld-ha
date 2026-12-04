@@ -28,6 +28,7 @@ jobs:
             ghcr.io/home-assistant/hassfest:latest
       # The tests still run when hassfest fails, so one night reports both.
       - name: Install the newest Home Assistant test plugin
+        id: install
         if: ${{ !cancelled() }}
         run: |
           python -m pip install uv==0.9.5
@@ -35,6 +36,6 @@ jobs:
           uv pip install --python "$RUNNER_TEMP/ha-next/bin/python" \
             --prerelease=allow pytest-homeassistant airbeld-api-sdk==1.0.0
       - name: Run the tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           "$RUNNER_TEMP/ha-next/bin/python" -m pytest -q -p no:respx
