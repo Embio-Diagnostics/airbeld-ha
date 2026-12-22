@@ -102,9 +102,10 @@ for "airbeld™" instead of adding the repository first.
 - Different accounts each get their own device rows and sensors, including shared
   devices. For duplicate entries of the same account/environment, only the oldest
   loads; later entries get a repair notice.
-- The original VOC/NOx AQI sensors are disabled with history intact. New VOC/NOx
-  index sensors have separate entity IDs and fresh statistics (the one exception
-  to entity-ID preservation). PM4 retains its statistic with the correct PM4 class.
+- The original VOC/NOx AQI sensors are disabled once, during the upgrade, with
+  history intact. If you enable one again, it stays enabled. New VOC/NOx index
+  sensors have separate entity IDs and fresh statistics (the one exception to
+  entity-ID preservation). PM4 retains its statistic with the correct PM4 class.
 
 ### Integration not found after installation
 - Restart Home Assistant completely (not just reload integrations)

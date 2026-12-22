@@ -291,6 +291,49 @@ async def test_migration_auth_and_backend_retry(hass, coordinator, error, expect
     assert entry.data["legacy_migration_done"] == {"42": "device-42"}
 
 
+async def test_resume_does_not_disable_a_sensor_that_took_a_journaled_id(
+    hass, coordinator
+):
+    entry = coordinator.entry
+    device, (voc,) = seed(hass, entry, 42, ["voc"])
+    hass.config_entries.async_update_entry(
+        entry,
+        data={
+            **entry.data,
+            "migration_pending": True,
+            "legacy_migration_rows": {
+                "42": [
+                    {
+                        "entity_id": voc.entity_id,
+                        "sensor": "voc",
+                        "unique_id": voc.unique_id,
+                    }
+                ]
+            },
+        },
+    )
+    # Between the interrupted run and this one, the user renamed the old row and
+    # another sensor of the same entry took its entity_id.
+    registry = er.async_get(hass)
+    registry.async_update_entity(voc.entity_id, new_entity_id="sensor.renamed_voc")
+    other = registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        sensor_unique_id(
+            coordinator.environment, coordinator.subject, "device-42", "humidity"
+        ),
+        config_entry=entry,
+        device_id=device.id,
+        suggested_object_id="kitchen_voc",
+    )
+    assert other.entity_id == voc.entity_id
+    assert other.disabled_by is None
+    with pytest.raises(ConfigEntryNotReady, match="Registry rewrite postcondition"):
+        await async_complete_migration(hass, entry, coordinator)
+    assert registry.async_get(other.entity_id) == other
+    assert "42" not in entry.data.get("legacy_migration_done", {})
+
+
 @pytest.mark.parametrize("registration", ["setup", "flow"])
 async def test_pkce_wire_both_paths(hass, registration, aioclient_mock):
     if registration == "setup":

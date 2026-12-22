@@ -132,6 +132,14 @@ async def async_complete_migration(  # noqa: PLR0912, PLR0915 — keep journal/w
                 and target not in devices.async_get(current.device_id).identifiers
             ):
                 raise ConfigEntryNotReady(ASSOCIATION_FAILED)
+            # Only here, never on a later setup: a row the user re-enables after
+            # the upgrade stays enabled. After the checks above, because on a
+            # resumed run the journaled entity_id may belong to another sensor.
+            if key in ("voc", "nox") and current.disabled_by is None:
+                entities.async_update_entity(
+                    current.entity_id,
+                    disabled_by=er.RegistryEntryDisabler.INTEGRATION,
+                )
         done[pk] = uid
         unresolved.discard(pk)
         await devices._store.async_save(devices._data_to_save())  # noqa: SLF001 — durability barrier before the done marker

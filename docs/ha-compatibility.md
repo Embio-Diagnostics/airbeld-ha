@@ -49,11 +49,13 @@ same package from PyPI for users.
   on both supported ends.
 - Ordinary entity IDs, names, areas, disabled state and recorder history are
   preserved by updating unique IDs and device identifiers on the existing rows.
-  Original VOC/NOx AQI rows retain their unique IDs and entity IDs, are disabled
-  (existing user-disabled state is kept), and keep their recorder history and
-  statistics. Separate VOC/NOx index entities use `_index` keys, no device class,
-  and fresh recorder statistics. This is the explicit exception to entity-ID
-  preservation. PM4 keeps its existing entity ID, unit and statistic.
+  Original VOC/NOx AQI rows retain their unique IDs and entity IDs, and keep their
+  recorder history and statistics. The registry upgrade disables them once
+  (existing user-disabled state is kept); later setups do not change their enabled
+  state, so a row the user re-enables stays enabled. Separate VOC/NOx index
+  entities use `_index` keys, no device class, and fresh recorder statistics. This
+  is the explicit exception to entity-ID preservation. PM4 keeps its existing
+  entity ID, unit and statistic.
 - Unresolved legacy IDs remain untouched and unavailable, appear in diagnostics,
   and are removable only through the user's repair confirmation.
 - Auth failures request reauthentication; backend failures retry setup. A different

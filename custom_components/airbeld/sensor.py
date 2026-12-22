@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 if TYPE_CHECKING:
@@ -32,18 +31,6 @@ async def async_setup_entry(
     """Set up the Airbeld sensors."""
     coordinator: AirbeldDataUpdateCoordinator = config_entry.runtime_data
 
-    registry = er.async_get(hass)
-    for entity_id, legacy in config_entry.data.get("legacy_voc_nox", {}).items():
-        row = registry.async_get(entity_id)
-        if (
-            row
-            and row.config_entry_id == config_entry.entry_id
-            and row.unique_id == legacy["unique_id"]
-            and row.disabled_by is None
-        ):
-            registry.async_update_entity(
-                entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION
-            )
     added: set[tuple[str, str]] = set()
     generations: dict[str, int] = {}
 

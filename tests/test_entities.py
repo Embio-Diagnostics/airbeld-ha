@@ -377,6 +377,85 @@ async def test_direct_012_indexes_once_with_recorder(
     )
 
 
+async def test_reenabled_legacy_index_rows_survive_reload(hass, coordinator):
+    entry = coordinator.entry
+    hass.config_entries.async_update_entry(
+        entry, version=1, data={**entry.data, "migration_pending": True}
+    )
+    _, old = seed(hass, entry, 42, ["voc", "nox"])
+    registry = er.async_get(hass)
+    for row in old:
+        registry.async_update_entity(row.entity_id, disabled_by=None)
+    await load(hass, coordinator)
+    for row in old:
+        assert (
+            registry.async_get(row.entity_id).disabled_by
+            == er.RegistryEntryDisabler.INTEGRATION
+        )
+        registry.async_update_entity(row.entity_id, disabled_by=None)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await load(hass, coordinator)
+    assert [registry.async_get(row.entity_id).disabled_by for row in old] == [
+        None,
+        None,
+    ]
+
+
+async def test_setup_leaves_entry_migrated_by_101_unchanged(hass, coordinator):
+    """The stored entry is written out here, not produced by this version."""
+    entry = coordinator.entry
+    device, (voc, nox) = seed(hass, entry, 42, ["voc", "nox"])
+    dr.async_get(hass).async_update_device(
+        device.id,
+        new_identifiers={
+            (
+                DOMAIN,
+                device_identifier(
+                    coordinator.environment, coordinator.subject, "device-42"
+                ),
+            )
+        },
+    )
+    registry = er.async_get(hass)
+    # The user turned VOC back on; NOx is still as 1.0.1 left it.
+    voc = registry.async_update_entity(voc.entity_id, disabled_by=None)
+    nox = registry.async_update_entity(
+        nox.entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION
+    )
+    hass.config_entries.async_update_entry(
+        entry,
+        data={
+            **entry.data,
+            "migration_pending": False,
+            "legacy_migration_rows": {
+                "42": [
+                    {
+                        "entity_id": row.entity_id,
+                        "sensor": key,
+                        "unique_id": row.unique_id,
+                    }
+                    for key, row in (("voc", voc), ("nox", nox))
+                ]
+            },
+            "legacy_migration_done": {"42": "device-42"},
+            "legacy_voc_nox": {
+                row.entity_id: {
+                    "uid": "device-42",
+                    "unique_id": row.unique_id,
+                    "sensor": key,
+                }
+                for key, row in (("voc", voc), ("nox", nox))
+            },
+            "unresolved_legacy": [],
+        },
+    )
+    before = dict(entry.data)
+    await load(hass, coordinator)
+    assert registry.async_get(voc.entity_id) == voc
+    assert registry.async_get(nox.entity_id) == nox
+    assert dict(entry.data) == before
+
+
 async def test_diagnostics_redacts_entry_recursively(hass, coordinator):
     result = await async_get_config_entry_diagnostics(hass, coordinator.entry)
     encoded = json.dumps(result)
